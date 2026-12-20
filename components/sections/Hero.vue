@@ -3,7 +3,7 @@ const stats = [{ n: '50k+', l: 'Registered members' }, { n: '3,200+', l: 'Happy 
 </script>
 <template>
   <section id="home">
-    <div class="hero" :style="{ backgroundImage: `url('/images/heroImage.jpg')` }">
+    <div class="hero" :style="{ backgroundImage: `url('images/heroImage.jpg')` }">
       <div class="container inner">
         <p class="eyebrow">24×7 Independent • College Escorts • High Profile Girls</p>
         <h1>Find your <span class="gold">perfect call</span>,<br />girls match</h1>

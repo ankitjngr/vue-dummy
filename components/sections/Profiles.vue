@@ -6,19 +6,19 @@ const verifiedOnly = ref(false)
 const showShort = ref(false)
 const { shortlist } = useInterests()
 const profilePhotos = [
-  '/images/3.jpeg', '/images/4.jpeg', '/images/5.jpeg', '/images/6.jpeg',
-  '/images/7.jpeg', '/images/8.jpeg', '/images/9.jpeg', '/images/10.jpeg',
-  '/images/11.jpeg', '/images/12.jpeg', '/images/13.jpeg', '/images/14.jpeg',
-  '/images/15.jpeg', '/images/16.jpeg', '/images/17.jpeg', '/images/18.jpeg',
-  '/images/19.jpeg', '/images/20.jpeg', '/images/21.jpeg', '/images/22.jpeg',
-  '/images/23.jpeg', '/images/24.jpeg', '/images/25.jpeg', '/images/26.jpeg',
-  '/images/27.jpeg', '/images/28.jpeg', '/images/29.jpeg', '/images/30.jpeg',
-  '/images/ChatGPT%20Image%20Jul%2025%2C%202026%2C%2012_02_08%20AM.png',
-  '/images/WhatsApp%20Image%202026-07-24%20at%209.30.57%20PM.jpeg',
-  '/images/WhatsApp%20Image%202026-07-24%20at%209.30.58%20PM.jpeg',
-  '/images/heroImage.jpg',
-  '/images/heroImg.jpg',
-  '/images/quan-nguyen-g7Ftdte1SVQ-unsplash.jpg'
+  'images/3.jpeg', 'images/4.jpeg', 'images/5.jpeg', 'images/6.jpeg',
+  'images/7.jpeg', 'images/8.jpeg', 'images/9.jpeg', 'images/10.jpeg',
+  'images/11.jpeg', 'images/12.jpeg', 'images/13.jpeg', 'images/14.jpeg',
+  'images/15.jpeg', 'images/16.jpeg', 'images/17.jpeg', 'images/18.jpeg',
+  'images/19.jpeg', 'images/20.jpeg', 'images/21.jpeg', 'images/22.jpeg',
+  'images/23.jpeg', 'images/24.jpeg', 'images/25.jpeg', 'images/26.jpeg',
+  'images/27.jpeg', 'images/28.jpeg', 'images/29.jpeg', 'images/30.jpeg',
+  'images/ChatGPT%20Image%20Jul%2025%2C%202026%2C%2012_02_08%20AM.png',
+  'images/WhatsApp%20Image%202026-07-24%20at%209.30.57%20PM.jpeg',
+  'images/WhatsApp%20Image%202026-07-24%20at%209.30.58%20PM.jpeg',
+  'images/heroImage.jpg',
+  'images/heroImg.jpg',
+  'images/quan-nguyen-g7Ftdte1SVQ-unsplash.jpg'
 ]
 const profilesWithPhotos = profilePhotos.map((photo, i) => {
   const p = profiles[i % profiles.length]
