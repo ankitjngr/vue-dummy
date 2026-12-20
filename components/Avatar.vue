@@ -6,7 +6,7 @@ const hue = computed(() => [...props.p.id].reduce((a, c) => (a * 31 + c.charCode
 </script>
 <template>
   <div :class="['av', size]" :style="{ '--h': hue }">
-    <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy" />
+    <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy" decoding="async" />
     <template v-else>
       <span class="ini">{{ initials }}</span>
       <span class="lock">🔒 Photo visible after interest is accepted</span>

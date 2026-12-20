@@ -6,19 +6,19 @@ const verifiedOnly = ref(false)
 const showShort = ref(false)
 const { shortlist } = useInterests()
 const profilePhotos = [
-  'images/3.jpeg', 'images/4.jpeg', 'images/5.jpeg', 'images/6.jpeg',
-  'images/7.jpeg', 'images/8.jpeg', 'images/9.jpeg', 'images/10.jpeg',
-  'images/11.jpeg', 'images/12.jpeg', 'images/13.jpeg', 'images/14.jpeg',
-  'images/15.jpeg', 'images/16.jpeg', 'images/17.jpeg', 'images/18.jpeg',
-  'images/19.jpeg', 'images/20.jpeg', 'images/21.jpeg', 'images/22.jpeg',
-  'images/23.jpeg', 'images/24.jpeg', 'images/25.jpeg', 'images/26.jpeg',
-  'images/27.jpeg', 'images/28.jpeg', 'images/29.jpeg', 'images/30.jpeg',
-  'images/ChatGPT%20Image%20Jul%2025%2C%202026%2C%2012_02_08%20AM.png',
-  'images/WhatsApp%20Image%202026-07-24%20at%209.30.57%20PM.jpeg',
-  'images/WhatsApp%20Image%202026-07-24%20at%209.30.58%20PM.jpeg',
-  'images/heroImage.jpg',
-  'images/heroImg.jpg',
-  'images/quan-nguyen-g7Ftdte1SVQ-unsplash.jpg'
+  'images/optimized/3.webp', 'images/optimized/4.webp', 'images/optimized/5.webp', 'images/optimized/6.webp',
+  'images/optimized/7.webp', 'images/optimized/8.webp', 'images/optimized/9.webp', 'images/optimized/10.webp',
+  'images/optimized/11.webp', 'images/optimized/12.webp', 'images/optimized/13.webp', 'images/optimized/14.webp',
+  'images/optimized/15.webp', 'images/optimized/16.webp', 'images/optimized/17.webp', 'images/optimized/18.webp',
+  'images/optimized/19.webp', 'images/optimized/20.webp', 'images/optimized/21.webp', 'images/optimized/22.webp',
+  'images/optimized/23.webp', 'images/optimized/24.webp', 'images/optimized/25.webp', 'images/optimized/26.webp',
+  'images/optimized/27.webp', 'images/optimized/28.webp', 'images/optimized/29.webp', 'images/optimized/30.webp',
+  'images/optimized/chatgpt.webp',
+  'images/optimized/whatsapp-57.webp',
+  'images/optimized/whatsapp-58.webp',
+  'images/optimized/hero-image.webp',
+  'images/optimized/hero-img.webp',
+  'images/optimized/quan-nguyen.webp'
 ]
 const profilesWithPhotos = profilePhotos.map((photo, i) => {
   const p = profiles[i % profiles.length]
