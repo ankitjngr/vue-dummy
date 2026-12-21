@@ -7,7 +7,7 @@ const photoUrl = computed(() => props.p.photo?.startsWith('/') ? props.p.photo :
 </script>
 <template>
   <div :class="['av', size]" :style="{ '--h': hue }">
-    <img v-if="p.photo" :src="photoUrl" :alt="p.name" loading="lazy" decoding="async" />
+    <img v-if="p.photo" :src="photoUrl" :alt="p.name" :loading="size === 'lg' ? 'eager' : 'lazy'" :fetchpriority="size === 'lg' ? 'high' : 'auto'" decoding="async" />
     <template v-else>
       <span class="ini">{{ initials }}</span>
       <span class="lock">🔒 Photo visible after interest is accepted</span>
