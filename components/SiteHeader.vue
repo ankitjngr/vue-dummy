@@ -1,19 +1,48 @@
 <script setup lang="ts">
 const links = [
   { id: 'home', t: 'Home' }, { id: 'profiles', t: 'Our Girls ' }, { id: 'how', t: 'Services' },
-  { id: 'stories', t: 'Gallery' }, { id: 'membership', t: 'Rates' }, { id: 'contact', t: 'Contact Us' }
+  { id: 'stories', t: 'Gallery' },
+  // { id: 'membership', t: 'Rates' },
+  { id: 'contact', t: 'Contact Us' }
 ]
 const open = ref(false)
 const scrolled = ref(false)
 const active = ref('home')
+const route = useRoute()
+let scrollHandler: (() => void) | undefined
+let observer: IntersectionObserver | undefined
 onMounted(() => {
-  const f = () => (scrolled.value = window.scrollY > 40)
-  window.addEventListener('scroll', f, { passive: true }); f()
-  // scroll-spy: highlight the section currently in view
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) active.value = e.target.id }), { rootMargin: '-45% 0px -50% 0px' })
-  document.querySelectorAll('main section[id]').forEach(s => io.observe(s))
+  const update = () => {
+    scrolled.value = window.scrollY > 40
+    if (route.path !== '/') return
+    const marker = 140
+    const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')]
+      .filter(section => links.some(link => link.id === section.id))
+    let current = 'home'
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= marker) current = section.id
+    }
+    active.value = current
+  }
+  scrollHandler = update
+  window.addEventListener('scroll', update, { passive: true })
+  update()
+  observer = new IntersectionObserver(update, { rootMargin: '-20% 0px -70% 0px' })
+  document.querySelectorAll('main section[id]').forEach(section => observer?.observe(section))
 })
-function go(id: string) { open.value = false; scrollToId(id) }
+onBeforeUnmount(() => {
+  if (scrollHandler) window.removeEventListener('scroll', scrollHandler)
+  observer?.disconnect()
+})
+function go(id: string) {
+  open.value = false
+  active.value = id
+  if (route.path !== '/') {
+    navigateTo(`/#${id}`)
+    return
+  }
+  scrollToId(id)
+}
 </script>
 
 <template>
