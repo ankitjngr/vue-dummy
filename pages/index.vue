@@ -15,6 +15,5 @@ useSeoMeta({
     <!-- <SectionsSafety /> -->
     <!-- <SectionsRegister /> -->
     <SectionsContact />
-    <ProfileModal />
   </div>
 </template>

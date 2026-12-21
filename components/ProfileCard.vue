@@ -2,8 +2,8 @@
 import type { Profile } from '~/data/site'
 const props = defineProps<{ p: Profile }>()
 const { shortlist, toggleShortlist } = useInterests()
-const open = useOpenProfile()
 const { phone } = useRuntimeConfig().public
+const viewProfile = () => navigateTo(`/profile/${props.p.id}`)
 const paymentOpen = ref(false)
 const paymentMethod = ref('UPI')
 const whatsappLink = computed(() => {
@@ -27,7 +27,7 @@ onUnmounted(() => {
 </script>
 <template>
   <div class="card">
-    <button class="media" :aria-label="'View ' + p.name" @click="open = p">
+    <button class="media" :aria-label="'View ' + p.name" @click="viewProfile">
       <Avatar :p="p" />
       <span v-if="p.verified" class="badge">✔ Verified</span>
     </button>
@@ -38,7 +38,7 @@ onUnmounted(() => {
       <div class="extra">
         <p class="about">{{ p.about }}</p>
         <div class="actions">
-          <button class="btn btn-gold view" @click="open = p">View profile <span>→</span></button>
+          <button class="btn btn-gold view" @click="viewProfile">View profile <span>→</span></button>
           <button type="button" class="btn pay" @click="paymentOpen = true"><span>💳</span> Pay</button>
           <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp"><span>💬</span> WhatsApp</a>
         </div>

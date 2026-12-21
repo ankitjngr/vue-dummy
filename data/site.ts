@@ -25,6 +25,11 @@ export interface Profile {
   family: string
   partner: string
   photo?: string // path in /public/uploads/... — only photos the member uploaded themselves
+  location?: string
+  adType?: string
+  ethnicity?: string
+  language?: string
+  serviceFor?: string
 }
 
 // Sample data — fictional people. Replace with real member sign-ups.

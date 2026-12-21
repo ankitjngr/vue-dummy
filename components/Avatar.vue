@@ -3,10 +3,11 @@ import type { Profile } from '~/data/site'
 const props = defineProps<{ p: Profile; size?: 'sm' | 'lg' }>()
 const initials = computed(() => props.p.name.split(' ').map(w => w[0]).join('').slice(0, 2))
 const hue = computed(() => [...props.p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) * 137 % 360)
+const photoUrl = computed(() => props.p.photo?.startsWith('/') ? props.p.photo : `/${props.p.photo}`)
 </script>
 <template>
   <div :class="['av', size]" :style="{ '--h': hue }">
-    <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy" decoding="async" />
+    <img v-if="p.photo" :src="photoUrl" :alt="p.name" loading="lazy" decoding="async" />
     <template v-else>
       <span class="ini">{{ initials }}</span>
       <span class="lock">🔒 Photo visible after interest is accepted</span>

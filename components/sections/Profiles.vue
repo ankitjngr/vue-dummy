@@ -1,30 +1,11 @@
 <script setup lang="ts">
-import { profiles } from '~/data/site'
+import { profileCatalog } from '~/data/profileCatalog'
 const f = useFilters()
 const q = ref('')
 const verifiedOnly = ref(false)
 const showShort = ref(false)
 const { shortlist } = useInterests()
-const profilePhotos = [
-  'images/optimized/3.webp', 'images/optimized/4.webp', 'images/optimized/5.webp', 'images/optimized/6.webp',
-  'images/optimized/7.webp', 'images/optimized/8.webp', 'images/optimized/9.webp', 'images/optimized/10.webp',
-  'images/optimized/11.webp', 'images/optimized/12.webp', 'images/optimized/13.webp', 'images/optimized/14.webp',
-  'images/optimized/15.webp', 'images/optimized/16.webp', 'images/optimized/17.webp', 'images/optimized/18.webp',
-  'images/optimized/19.webp', 'images/optimized/20.webp', 'images/optimized/21.webp', 'images/optimized/22.webp',
-  'images/optimized/23.webp', 'images/optimized/24.webp', 'images/optimized/25.webp', 'images/optimized/26.webp',
-  'images/optimized/27.webp', 'images/optimized/28.webp', 'images/optimized/29.webp', 'images/optimized/30.webp',
-  'images/optimized/chatgpt.webp',
-  'images/optimized/whatsapp-57.webp',
-  'images/optimized/whatsapp-58.webp',
-  'images/optimized/hero-image.webp',
-  'images/optimized/hero-img.webp',
-  'images/optimized/quan-nguyen.webp'
-]
-const profilesWithPhotos = profilePhotos.map((photo, i) => {
-  const p = profiles[i % profiles.length]
-  return { ...p, id: `${p.id}-${i + 1}`, photo }
-})
-const results = computed(() => profilesWithPhotos.filter(p =>
+const results = computed(() => profileCatalog.filter(p =>
   p.gender === f.value.look && p.age >= f.value.min && p.age <= f.value.max &&
   (!f.value.religion || p.religion === f.value.religion) && (!f.value.city || p.city === f.value.city) &&
   (!verifiedOnly.value || p.verified) && (!showShort.value || shortlist.value.includes(p.id)) &&
