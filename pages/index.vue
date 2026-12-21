@@ -10,7 +10,7 @@ useSeoMeta({
     <SectionsProfiles />
     <SectionsHow />
     <SectionsStories />
-    <SectionsMembership />
+    <!-- <SectionsMembership /> -->
     <!-- <SectionsAbout /> -->
     <!-- <SectionsSafety /> -->
     <!-- <SectionsRegister /> -->
