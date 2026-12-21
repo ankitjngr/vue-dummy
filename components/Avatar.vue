@@ -3,7 +3,12 @@ import type { Profile } from '~/data/site'
 const props = defineProps<{ p: Profile; size?: 'sm' | 'lg' }>()
 const initials = computed(() => props.p.name.split(' ').map(w => w[0]).join('').slice(0, 2))
 const hue = computed(() => [...props.p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) * 137 % 360)
-const photoUrl = computed(() => props.p.photo?.startsWith('/') ? props.p.photo : `/${props.p.photo}`)
+const baseURL = useRuntimeConfig().app.baseURL
+const photoUrl = computed(() => {
+  if (!props.p.photo) return ''
+  if (/^(?:https?:)?\/\//.test(props.p.photo)) return props.p.photo
+  return `${baseURL}${props.p.photo.replace(/^\/+/, '')}`
+})
 </script>
 <template>
   <div :class="['av', size]" :style="{ '--h': hue }">
