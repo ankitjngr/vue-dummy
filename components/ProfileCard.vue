@@ -35,6 +35,9 @@ onUnmounted(() => {
     <div class="body">
       <h3>{{ p.name }}</h3>
       <p class="subtitle">{{ p.profession }} · {{ p.city }}</p>
+      <div class="profile-price" :aria-label="`Price ${p.price || '€999'}`">
+        <strong>{{ p.price || '€999' }}</strong>
+      </div>
       <div class="extra">
         <p class="about">{{ p.about }}</p>
         <div class="actions">
@@ -79,6 +82,8 @@ onUnmounted(() => {
 .body{padding:26px 28px;font-size:.9rem;display:flex;flex-direction:column;gap:3px;min-width:0}
 h3{font-size:2.5rem}
 .subtitle{color:var(--gold2);font-size:1.25rem;margin-top:6px}
+.profile-price{display:inline-flex;align-items:center;justify-content:center;width:max-content;margin-top:10px;padding:.55rem 1rem;border:1px solid rgba(224,180,92,.55);border-radius:999px;background:linear-gradient(135deg,rgba(224,180,92,.22),rgba(224,180,92,.08));box-shadow:0 8px 24px -14px rgba(224,180,92,.7)}
+.profile-price strong{color:var(--gold2);font-size:1.15rem;letter-spacing:.02em}
 .extra{display:flex;flex-direction:column;gap:12px;margin-top:12px;flex:1}
 .about{color:var(--muted);font-size:.86rem;line-height:1.7}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}

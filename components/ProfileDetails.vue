@@ -3,6 +3,7 @@ import type { Profile } from '~/data/site'
 const props = defineProps<{ p: Profile; compact?: boolean }>()
 const details = computed(() => [
   { label: 'Location', value: props.p.location || props.p.city },
+  { label: 'Country', value: props.p.country || 'United Kingdom' },
   { label: 'Type of ad', value: props.p.adType || 'Agency' },
   { label: 'Gender', value: props.p.gender === 'Bride' ? 'Female' : 'Male' },
   { label: 'Age', value: `${props.p.age} years old` },
@@ -22,8 +23,8 @@ const details = computed(() => [
 </template>
 
 <style scoped>
-.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0}
-.profile-details div{padding:9px 11px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px}
+.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;margin:0}
+.profile-details div{padding:6px 8px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px}
 dt{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
 dd{margin:3px 0 0;color:var(--text);font-size:.82rem;line-height:1.35}
 .compact{grid-template-columns:1fr;gap:5px}

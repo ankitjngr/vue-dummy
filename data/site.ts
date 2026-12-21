@@ -25,6 +25,9 @@ export interface Profile {
   family: string
   partner: string
   photo?: string // path in /public/uploads/... — only photos the member uploaded themselves
+  country?: string
+  price?: string
+  outcallPrice?: string
   location?: string
   adType?: string
   ethnicity?: string

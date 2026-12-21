@@ -15,6 +15,39 @@ const whatsappLink = computed(() => {
   const message = `Hi, I am interested in ${profile.value.name}.`
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
 })
+const selectedDuration = ref('1 hour')
+const selectedService = ref<'Incall' | 'Outcall'>('Incall')
+const paymentOpen = ref(false)
+const paymentMethod = ref('UPI')
+const rates = computed(() => {
+  const incallOvernight = Number(profile.value?.price?.replace(/\D/g, '')) || 510
+  const outcallOvernight = Number(profile.value?.outcallPrice?.replace(/\D/g, '')) || 750
+  const euro = (price: number, factor: number) => `€${Math.round(price * factor)}`
+  return [
+    { duration: '5 minutes', incall: euro(incallOvernight, .25), outcall: euro(outcallOvernight, .25) },
+    { duration: '30 minutes', incall: euro(incallOvernight, .5), outcall: euro(outcallOvernight, .5) },
+    { duration: '1 hour', incall: euro(incallOvernight, .75), outcall: euro(outcallOvernight, .75) },
+    { duration: '2 hours', incall: euro(incallOvernight, .85), outcall: euro(outcallOvernight, .85) },
+    { duration: '4 hours', incall: euro(incallOvernight, .95), outcall: euro(outcallOvernight, .95) },
+    { duration: 'Overnight', incall: euro(incallOvernight, 1), outcall: euro(outcallOvernight, 1) }
+  ]
+})
+const selectedPrice = computed(() => {
+  const selected = rates.value.find(rate => rate.duration === selectedDuration.value)
+  return selectedService.value === 'Outcall'
+    ? selected?.outcall || '€750'
+    : selected?.incall || profile.value?.price || '€510'
+})
+const paymentLink = computed(() => {
+  if (!profile.value) return ''
+  const phone = useRuntimeConfig().public.phone.replace(/\D/g, '')
+  const message = `Hi, I want to pay ${selectedPrice.value} for ${profile.value.name} (${selectedDuration.value}, ${selectedService.value}).`
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+})
+const continuePayment = () => {
+  window.open(paymentLink.value, '_blank', 'noopener')
+  paymentOpen.value = false
+}
 
 useSeoMeta({
   title: computed(() => profile.value ? `${profile.value.name} — Profile` : 'Profile'),
@@ -34,8 +67,22 @@ useSeoMeta({
           <h1>{{ profile.name }}</h1>
           <p class="subtitle">{{ profile.profession }} · {{ profile.city }}</p>
           <ProfileDetails :p="profile" />
+          <div class="rates">
+            <h2>Rates</h2>
+            <div class="rates-table">
+              <div class="rates-row rates-head"><span>Rates</span><span>Incall</span><span>Outcall</span></div>
+              <div v-for="rate in rates" :key="rate.duration" :class="['rates-row', { selected: selectedDuration === rate.duration }]">
+                <span>{{ rate.duration }}</span>
+                <button type="button" :class="['rate-value', { chosen: selectedDuration === rate.duration && selectedService === 'Incall' }]" @click.stop="selectedDuration = rate.duration; selectedService = 'Incall'">{{ rate.incall }}</button>
+                <button type="button" :class="['rate-value', { chosen: selectedDuration === rate.duration && selectedService === 'Outcall' }]" @click.stop="selectedDuration = rate.duration; selectedService = 'Outcall'">{{ rate.outcall }}</button>
+              </div>
+            </div>
+          </div>
           <p class="about">{{ profile.about }}</p>
-          <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp">💬 WhatsApp</a>
+          <div class="profile-actions">
+            <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp">💬 WhatsApp</a>
+            <button type="button" class="btn pay" @click="paymentOpen = true">💳 Pay {{ selectedPrice }} · {{ selectedService }}</button>
+          </div>
         </div>
       </article>
 
@@ -58,23 +105,72 @@ useSeoMeta({
       <NuxtLink to="/#profiles" class="btn btn-gold">Browse profiles</NuxtLink>
     </div>
   </section>
+
+  <Teleport to="body">
+    <Transition name="payment">
+      <div v-if="paymentOpen" class="payment-overlay" @click.self="paymentOpen = false">
+        <div class="payment-dialog" role="dialog" aria-modal="true" aria-label="Payment">
+          <button type="button" class="payment-close" aria-label="Close payment" @click="paymentOpen = false">✕</button>
+          <p class="payment-label">Secure payment</p>
+          <h2>Pay for {{ profile?.name }}</h2>
+          <p class="payment-amount">{{ selectedPrice }} <span>{{ selectedDuration }} · {{ selectedService }} payment</span></p>
+          <div class="payment-options">
+            <button v-for="method in ['UPI', 'Card', 'Net banking']" :key="method" type="button" :class="{ active: paymentMethod === method }" @click="paymentMethod = method">{{ method }}</button>
+          </div>
+          <button type="button" class="btn btn-gold payment-continue" @click="continuePayment">Continue payment →</button>
+          <p class="payment-note">You will be connected to WhatsApp to complete the payment.</p>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
-.profile-page{padding:112px 0 80px}
+.profile-page{padding:96px 0 64px}
 .container{width:min(1100px,calc(100% - 32px));margin-inline:auto}
-.back{display:inline-flex;align-items:center;margin-bottom:24px;padding:.55rem .9rem;border:1px solid var(--line);border-radius:999px;color:var(--gold2);background:var(--card)}
-.profile-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:center;padding:26px;background:var(--card);border:1px solid var(--line);border-radius:24px}
+.back{display:inline-flex;align-items:center;margin-bottom:16px;padding:.45rem .85rem;border:1px solid var(--line);border-radius:999px;color:var(--gold2);background:var(--card)}
+.profile-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:20px}
 .photo{overflow:hidden;border-radius:18px;border:1px solid var(--line)}
 .photo :deep(.av){width:100%;height:auto;aspect-ratio:auto}
 .photo :deep(.av img){position:static;width:100%;height:auto;object-fit:contain}
 .details{min-width:0}
 .badge{display:inline-block;padding:.35rem .7rem;border-radius:999px;background:#1f8f4e;color:#fff;font-size:.78rem}
-h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.05;margin:.55rem 0}
+h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;margin:.35rem 0}
 .subtitle{color:var(--gold2);font-size:1.1rem}
-.about{color:var(--muted);line-height:1.8;margin:24px 0}
+.rates{margin-top:16px}
+.rates h2{font-size:1.15rem;margin-bottom:8px;color:var(--gold2)}
+.rates-table{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text)}
+.rates-row{display:grid;grid-template-columns:1.35fr 1fr 1fr;min-height:34px;align-items:center;border-top:1px solid var(--line)}
+.rates-row:first-child{border-top:0}
+.rates-row{width:100%;border-left:0;border-right:0;border-bottom:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.rates-row:hover,.rates-row.selected{background:rgba(224,180,92,.1)}
+.rates-row.selected{box-shadow:inset 3px 0 0 var(--gold)}
+.rates-row span{padding:.35rem .55rem;text-align:center;font-size:.76rem}
+.rates-row span:first-child{text-align:left}
+.rate-value{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:.35rem .55rem;text-align:center;font-size:.76rem}
+.rate-value:hover,.rate-value.chosen{color:var(--gold2);background:rgba(224,180,92,.12)}
+.rates-head{background:rgba(224,180,92,.14);color:var(--gold2);font-weight:700}
+.rates-row:not(.rates-head) span:nth-child(2){color:var(--gold2);font-weight:600}
+.about{color:var(--muted);line-height:1.7;margin:16px 0}
 .whatsapp{display:inline-flex;background:linear-gradient(135deg,#20b55a,#25d366);color:#fff;border-radius:999px}
-.similar{margin-top:52px}
+.profile-actions{display:flex;flex-wrap:wrap;gap:10px}
+.pay{display:inline-flex;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1408;border-radius:999px}
+.payment-overlay{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
+.payment-dialog{position:relative;width:min(460px,100%);padding:34px;background:var(--bg);border:1px solid var(--line);border-radius:24px}
+.payment-close{position:absolute;top:16px;right:16px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);cursor:pointer}
+.payment-label{color:var(--gold);font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;font-weight:600}
+.payment-dialog h2{font-size:2rem;margin:.35rem 0 18px}
+.payment-amount{font-size:2.2rem;font-weight:700;color:var(--gold2)}
+.payment-amount span{display:block;font-size:.78rem;font-weight:400;color:var(--muted)}
+.payment-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}
+.payment-options button{padding:.75rem .5rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer;font:inherit}
+.payment-options button.active{border-color:var(--gold);background:rgba(224,180,92,.12);color:var(--gold2)}
+.payment-continue{width:100%;justify-content:center}
+.payment-note{margin-top:12px;color:var(--muted);font-size:.78rem;text-align:center}
+.payment-enter-active,.payment-leave-active{transition:.25s}
+.payment-enter-from,.payment-leave-to{opacity:0}
+.payment-enter-from .payment-dialog,.payment-leave-to .payment-dialog{transform:translateY(18px) scale(.98)}
+.similar{margin-top:36px}
 .similar h2{font-size:2.2rem;margin-bottom:20px}
 .similar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .similar-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;transition:.2s}
@@ -89,7 +185,9 @@ h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.05;margin:.55rem 0}
   .similar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
-  .profile-page{padding-top:96px}
+  .profile-page{padding:88px 0 48px}
+  .profile-detail{padding:14px}
+  .rates-row span{padding:.35rem .25rem;font-size:.68rem}
   .similar-grid{grid-template-columns:1fr}
   .similar-card{grid-template-columns:82px minmax(0,1fr)}
   .similar-card :deep(.av){width:82px;height:110px}

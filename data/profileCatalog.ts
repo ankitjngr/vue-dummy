@@ -16,6 +16,9 @@ export const profilePhotos = [
   'images/optimized/quan-nguyen.webp'
 ]
 
+const profilePrice = (index: number) => `€${500 + (index % 101)}`
+const outcallPrice = (index: number) => `€${650 + Math.round(index * 100 / 47)}`
+
 export const vivastreetProfiles = [
   {
     name: 'Alexia',
@@ -92,7 +95,15 @@ export const vivastreetProfiles = [
 export const profileCatalog: Profile[] = [
   ...profilePhotos.map((photo, i) => {
     const profile = profiles[i % profiles.length]
-    return { ...profile, id: `${profile.id}-${i + 1}`, photo }
+    return {
+      ...profile,
+      id: `${profile.id}-${i + 1}`,
+      photo,
+      city: 'Southampton',
+      country: 'United Kingdom',
+      price: profilePrice(i),
+      outcallPrice: outcallPrice(i)
+    }
   }),
   ...vivastreetProfiles.map((profile, i) => ({
     ...profiles[0],
@@ -101,6 +112,10 @@ export const profileCatalog: Profile[] = [
     profession: 'Vivastreet Independent Companion',
     about: profile.about,
     photo: profile.photo,
+    city: 'Southampton',
+    country: 'United Kingdom',
+    price: profilePrice(profilePhotos.length + i),
+    outcallPrice: outcallPrice(profilePhotos.length + i),
     location: 'Ocean Village - Southampton',
     adType: 'Agency',
     ethnicity: 'Any other Asian background',
