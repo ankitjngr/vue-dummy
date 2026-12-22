@@ -4,6 +4,10 @@ const props = defineProps<{ p: Profile }>()
 const { shortlist, toggleShortlist } = useInterests()
 const { phone } = useRuntimeConfig().public
 const viewProfile = () => navigateTo(`/profile/${props.p.id}`)
+const oneHourPrice = computed(() => {
+  const overnight = Number(props.p.price?.replace(/\D/g, '')) || 510
+  return `€${Math.round(overnight * .75)}`
+})
 const paymentOpen = ref(false)
 const paymentMethod = ref('UPI')
 const whatsappLink = computed(() => {
@@ -30,13 +34,15 @@ onUnmounted(() => {
     <button class="media" :aria-label="'View ' + p.name" @click="viewProfile">
       <Avatar :p="p" />
       <span v-if="p.verified" class="badge">✔ Verified</span>
+      <span class="recommended">Recommended</span>
     </button>
     <button class="heart" :class="{ on: shortlist.includes(p.id) }" :aria-label="'Shortlist ' + p.name" @click="toggleShortlist(p.id)">♥</button>
     <div class="body">
       <h3>{{ p.name }}</h3>
       <p class="subtitle">{{ p.profession }} · {{ p.city }}</p>
-      <div class="profile-price" :aria-label="`Price ${p.price || '€999'}`">
-        <strong>{{ p.price || '€999' }}</strong>
+      <div class="profile-price" :aria-label="`1 hour price ${oneHourPrice}`">
+        <span>1 hour</span>
+        <strong>{{ oneHourPrice }}</strong>
       </div>
       <div class="extra">
         <p class="about">{{ p.about }}</p>
@@ -77,12 +83,14 @@ onUnmounted(() => {
 .media :deep(.av img){object-fit:contain;object-position:center}
 .media :deep(.ini){font-size:6rem}
 .badge{position:absolute;top:12px;left:12px;background:#1f8f4e;color:#fff;font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:999px}
+.recommended{position:absolute;right:12px;bottom:12px;padding:.32rem .65rem;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1408;font-size:.72rem;font-weight:700;box-shadow:0 8px 20px -10px rgba(224,180,92,.8)}
 .heart{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:1.1rem;cursor:pointer;transition:.2s;z-index:1}
 .heart.on{background:var(--rose);border-color:var(--rose);transform:scale(1.1)}
 .body{padding:26px 28px;font-size:.9rem;display:flex;flex-direction:column;gap:3px;min-width:0}
 h3{font-size:2.5rem}
 .subtitle{color:var(--gold2);font-size:1.25rem;margin-top:6px}
-.profile-price{display:inline-flex;align-items:center;justify-content:center;width:max-content;margin-top:10px;padding:.55rem 1rem;border:1px solid rgba(224,180,92,.55);border-radius:999px;background:linear-gradient(135deg,rgba(224,180,92,.22),rgba(224,180,92,.08));box-shadow:0 8px 24px -14px rgba(224,180,92,.7)}
+.profile-price{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:max-content;margin-top:10px;padding:.55rem 1rem;border:1px solid rgba(224,180,92,.55);border-radius:999px;background:linear-gradient(135deg,rgba(224,180,92,.22),rgba(224,180,92,.08));box-shadow:0 8px 24px -14px rgba(224,180,92,.7)}
+.profile-price span{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}
 .profile-price strong{color:var(--gold2);font-size:1.15rem;letter-spacing:.02em}
 .extra{display:flex;flex-direction:column;gap:12px;margin-top:12px;flex:1}
 .about{color:var(--muted);font-size:.86rem;line-height:1.7}

@@ -38,6 +38,25 @@ const selectedPrice = computed(() => {
     ? selected?.outcall || '€750'
     : selected?.incall || profile.value?.price || '€510'
 })
+const basicServices = [
+  'Dining', 'Escorting', 'Massage', 'Modelling', 'Phone',
+  'Role play', 'Stress Relief', 'Tantric Massage', 'Travel', 'Webcam'
+]
+const premiumServices = [
+  '"A" Levels', 'BDSM', 'DUO', 'Dining', 'Domination', 'Escorting',
+  'Fetish', 'French Kiss', 'GFE', 'Massage', 'Modelling', 'OW',
+  'OWO', 'PSE', 'Phone', 'Quickie', 'Role play', 'Stress Relief',
+  'Strip-tease', 'Tantric Massage', 'Travel', 'WS'
+]
+const selectedServices = computed(() => {
+  const duration = selectedDuration.value
+  const service = selectedService.value
+  const amount = Number(selectedPrice.value.replace(/\D/g, ''))
+  return {
+    title: `${duration} · ${service}`,
+    items: amount >= 500 ? premiumServices : basicServices
+  }
+})
 const paymentLink = computed(() => {
   if (!profile.value) return ''
   const phone = useRuntimeConfig().public.phone.replace(/\D/g, '')
@@ -61,7 +80,14 @@ useSeoMeta({
       <NuxtLink to="/#profiles" class="back">← Back to profiles</NuxtLink>
 
       <article class="profile-detail">
-        <div class="photo"><Avatar :p="profile" size="lg" /></div>
+        <div class="photo-column">
+          <div class="photo"><Avatar :p="profile" size="lg" /></div>
+          <p class="about">{{ profile.about }}</p>
+          <div class="profile-actions">
+            <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp">💬 WhatsApp</a>
+            <button type="button" class="btn pay" @click="paymentOpen = true">💳 Pay {{ selectedPrice }} · {{ selectedService }}</button>
+          </div>
+        </div>
         <div class="details">
           <span v-if="profile.verified" class="badge">✔ Verified profile</span>
           <h1>{{ profile.name }}</h1>
@@ -78,10 +104,12 @@ useSeoMeta({
               </div>
             </div>
           </div>
-          <p class="about">{{ profile.about }}</p>
-          <div class="profile-actions">
-            <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp">💬 WhatsApp</a>
-            <button type="button" class="btn pay" @click="paymentOpen = true">💳 Pay {{ selectedPrice }} · {{ selectedService }}</button>
+          <div class="services">
+            <h2>Services</h2>
+            <p class="service-title">{{ selectedServices.title }}</p>
+            <ul>
+              <li v-for="service in selectedServices.items" :key="service">✓ {{ service }}</li>
+            </ul>
           </div>
         </div>
       </article>
@@ -130,6 +158,7 @@ useSeoMeta({
 .container{width:min(1100px,calc(100% - 32px));margin-inline:auto}
 .back{display:inline-flex;align-items:center;margin-bottom:16px;padding:.45rem .85rem;border:1px solid var(--line);border-radius:999px;color:var(--gold2);background:var(--card)}
 .profile-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.photo-column{min-width:0}
 .photo{overflow:hidden;border-radius:18px;border:1px solid var(--line)}
 .photo :deep(.av){width:100%;height:auto;aspect-ratio:auto}
 .photo :deep(.av img){position:static;width:100%;height:auto;object-fit:contain}
@@ -151,9 +180,14 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;margin:.35rem 0}
 .rate-value:hover,.rate-value.chosen{color:var(--gold2);background:rgba(224,180,92,.12)}
 .rates-head{background:rgba(224,180,92,.14);color:var(--gold2);font-weight:700}
 .rates-row:not(.rates-head) span:nth-child(2){color:var(--gold2);font-weight:600}
-.about{color:var(--muted);line-height:1.7;margin:16px 0}
+.services{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(224,180,92,.055)}
+.services h2{font-size:1.15rem;color:var(--gold2)}
+.service-title{margin-top:3px;color:var(--muted);font-size:.76rem}
+.services ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-top:8px;list-style:none}
+.services li{color:var(--text);font-size:.75rem}
+.about{color:var(--muted);line-height:1.7;margin:14px 0 0}
 .whatsapp{display:inline-flex;background:linear-gradient(135deg,#20b55a,#25d366);color:#fff;border-radius:999px}
-.profile-actions{display:flex;flex-wrap:wrap;gap:10px}
+.profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .pay{display:inline-flex;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1408;border-radius:999px}
 .payment-overlay{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
 .payment-dialog{position:relative;width:min(460px,100%);padding:34px;background:var(--bg);border:1px solid var(--line);border-radius:24px}
@@ -188,6 +222,7 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;margin:.35rem 0}
   .profile-page{padding:88px 0 48px}
   .profile-detail{padding:14px}
   .rates-row span{padding:.35rem .25rem;font-size:.68rem}
+  .services ul{grid-template-columns:1fr}
   .similar-grid{grid-template-columns:1fr}
   .similar-card{grid-template-columns:82px minmax(0,1fr)}
   .similar-card :deep(.av){width:82px;height:110px}
