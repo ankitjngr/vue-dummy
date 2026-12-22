@@ -7,7 +7,7 @@ const values = [
   { icon: '🤝', t: 'Respect for all', d: 'Every religion, community and background is welcome.' }
 ]
 const timeline = [
-  { y: '2015', t: 'Started as a local matchmaking bureau in Uttarakhand' },
+  { y: '2015', t: 'Started as a local matchmaking bureau in Europe' },
   { y: '2018', t: 'Launched online profiles with ID verification' },
   { y: '2022', t: 'Introduced privacy-first photo sharing' },
   { y: '2025', t: '3,200+ marriages and counting' }
@@ -21,7 +21,7 @@ const timeline = [
         <p class="eyebrow">Our story</p>
         <h2 class="title">From a local bureau to a trusted platform</h2>
         <p class="muted">ShubhBandhan began as a small family matchmaking bureau. Today we help thousands of families across
-          India find compatible partners — while keeping the same personal care and the same strict checks.</p>
+          Europe find compatible partners — while keeping the same personal care and the same strict checks.</p>
         <ul class="tl"><li v-for="s in timeline" :key="s.y"><b class="gold">{{ s.y }}</b><span>{{ s.t }}</span></li></ul>
       </div>
       <img v-reveal :src="scenic('about-story', 800, 900)" alt="" class="pic" loading="lazy" />

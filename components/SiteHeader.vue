@@ -7,14 +7,17 @@ const links = [
 ]
 const open = ref(false)
 const scrolled = ref(false)
-const active = ref('home')
 const route = useRoute()
+const active = ref(route.path === '/' ? 'home' : '')
 let scrollHandler: (() => void) | undefined
 let observer: IntersectionObserver | undefined
 onMounted(() => {
   const update = () => {
     scrolled.value = window.scrollY > 40
-    if (route.path !== '/') return
+    if (route.path !== '/') {
+      active.value = ''
+      return
+    }
     const marker = 140
     const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')]
       .filter(section => links.some(link => link.id === section.id))
@@ -51,6 +54,7 @@ function go(id: string) {
       <a href="#home" class="logo" @click.prevent="go('home')">Coco<span class="gold"> Girls</span></a>
       <nav :class="{ open }">
         <a v-for="l in links" :key="l.id" :href="`#${l.id}`" :class="{ on: active === l.id }" @click.prevent="go(l.id)">{{ l.t }}</a>
+        <NuxtLink to="/about-us" :class="{ on: route.path === '/about-us' }">About Us</NuxtLink>
         <!-- <a href="#register" class="btn btn-gold" @click.prevent="go('register')">Register Free</a> -->
       </nav>
       <button class="burger" aria-label="Menu" @click="open = !open"><span /><span /><span /></button>

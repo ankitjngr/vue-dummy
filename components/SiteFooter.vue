@@ -14,13 +14,14 @@ const go = (id: string) => scrollToId(id)
     <div class="container cols">
       <div>
         <div class="logo">Coco<span class="gold"> Girls</span></div>
-        <p class="muted">Premium call girls in Rishikesh with discreet 24×7 support.</p>
+        <p class="muted">Premium call girls in Europe with discreet 24×7 support.</p>
       </div>
       <div><h4>Explore</h4>
         <a v-for="link in links.slice(0, 3)" :key="link.id" :href="`#${link.id}`" @click.prevent="go(link.id)">{{ link.label }}</a>
       </div>
       <div><h4>More</h4>
         <a v-for="link in links.slice(3)" :key="link.id" :href="`#${link.id}`" @click.prevent="go(link.id)">{{ link.label }}</a>
+        <NuxtLink to="/about-us">About Us</NuxtLink>
       </div>
     </div>
     <p class="copy muted container">© {{ new Date().getFullYear() }} Coco Girls — 100% genuine, safe and confidential.</p>

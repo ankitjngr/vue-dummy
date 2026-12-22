@@ -2,12 +2,12 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 
 const stories = [
-  { c: 'Neha & Karan', city: 'Dehradun', y: 2025, q: 'Our parents connected first, then we talked for months. The privacy settings made us both comfortable.', image: 'images/3.jpeg' },
-  { c: 'Fatima & Sameer', city: 'Lucknow', y: 2024, q: 'We loved that every profile was verified. Married within a year of matching!', image: 'images/4.jpeg' },
-  { c: 'Pooja & Rohit', city: 'Rishikesh', y: 2025, q: 'Found someone from my own hometown who shared my values. Grateful to the team.', image: 'images/5.jpeg' },
-  { c: 'Anjali & David', city: 'Bengaluru', y: 2024, q: 'Different backgrounds, same dreams. The search filters helped us find each other.', image: 'images/6.jpeg' },
-  { c: 'Simran & Harjeet', city: 'Chandigarh', y: 2023, q: 'Relationship manager guided our families at every step. Thank you!', image: 'images/7.jpeg' },
-  { c: 'Divya & Manish', city: 'Jaipur', y: 2025, q: 'Sent one interest, it was accepted the same day — and the rest is history.', image: 'images/8.jpeg' }
+  { c: 'Neha & Karan', city: 'United Kingdom', y: 2025, q: 'Our parents connected first, then we talked for months. The privacy settings made us both comfortable.', image: 'images/3.jpeg' },
+  { c: 'Fatima & Sameer', city: 'France', y: 2024, q: 'We loved that every profile was verified. Married within a year of matching!', image: 'images/4.jpeg' },
+  { c: 'Pooja & Rohit', city: 'Germany', y: 2025, q: 'Found someone from my own hometown who shared my values. Grateful to the team.', image: 'images/5.jpeg' },
+  { c: 'Anjali & David', city: 'Italy', y: 2024, q: 'Different backgrounds, same dreams. The search filters helped us find each other.', image: 'images/6.jpeg' },
+  { c: 'Simran & Harjeet', city: 'Spain', y: 2023, q: 'Relationship manager guided our families at every step. Thank you!', image: 'images/7.jpeg' },
+  { c: 'Divya & Manish', city: 'Netherlands', y: 2025, q: 'Sent one interest, it was accepted the same day — and the rest is history.', image: 'images/8.jpeg' }
 ]
 
 const activeSlide = ref(0)

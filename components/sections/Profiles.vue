@@ -14,7 +14,7 @@ const reset = () => { f.value = { look: f.value.look, min: 18, max: 57, religion
 </script>
 <template>
   <section id="profiles" class="sec">
-    <div class="head" v-reveal><h2 class="title">Coco's Premium Call Girl in Rishikesh</h2></div>
+    <div class="head" v-reveal><h2 class="title">Coco's Premium Call Girl in Europe</h2></div>
     <div class="container">
       <!-- <SearchBox /> -->
       <!-- <div class="tools">
