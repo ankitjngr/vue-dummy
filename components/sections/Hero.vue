@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useVisitorLocation } from '../../composables/useVisitorLocation'
+
 const stats = [{ n: '50k+', l: 'Registered members' }, { n: '3,200+', l: 'Happy marriages' }, { n: '100%', l: 'Manually screened' }, { n: '🔒', l: 'Privacy-first photos' }]
+const visitorLocation = useVisitorLocation()
 </script>
 <template>
   <section id="home">
@@ -7,8 +10,8 @@ const stats = [{ n: '50k+', l: 'Registered members' }, { n: '3,200+', l: 'Happy 
       <div class="container inner">
         <p class="eyebrow">24×7 Independent • College Escorts • High Profile Girls</p>
         <h1>Find your <span class="gold">perfect call</span>,<br />girls match</h1>
-        <p class="lead">Premium Coco Call Girls in Europe</p>
-        <p class="supporting-text">Explore verified independent companions, premium profiles, and discreet 24×7 support across Europe.</p>
+        <p class="lead">Premium Coco Call Girls in {{ visitorLocation.continent }}</p>
+        <p class="supporting-text">Explore verified independent companions, premium profiles, and discreet 24×7 support across {{ visitorLocation.continent }}.</p>
         <!-- <SearchBox class="search" /> -->
       </div>
     </div>

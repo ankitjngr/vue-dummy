@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import type { Profile } from '~/data/site'
-const props = defineProps<{ p: Profile }>()
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { navigateTo, useRuntimeConfig } from 'nuxt/app'
+import type { Profile } from '../data/site'
+import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
+import { useInterests } from '../composables/useInterests'
+const props = defineProps<{ p: Profile, visitorCity: string }>()
+const visitorLocation = useVisitorLocation()
 const { shortlist, toggleShortlist } = useInterests()
-const { phone } = useRuntimeConfig().public
+const phone = String(useRuntimeConfig().public.phone || '')
 const viewProfile = () => navigateTo(`/profile/${props.p.id}`)
 const oneHourPrice = computed(() => {
   const overnight = Number(props.p.price?.replace(/\D/g, '')) || 510
   return `€${Math.round(overnight * .75)}`
 })
+const displayCity = computed(() => props.visitorCity || props.p.city)
 const paymentOpen = ref(false)
 const paymentMethod = ref('UPI')
 const whatsappLink = computed(() => {
@@ -30,49 +36,58 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <div class="card">
-    <button class="media" :aria-label="'View ' + p.name" @click="viewProfile">
-      <Avatar :p="p" />
-      <span v-if="p.verified" class="badge">✔ Verified</span>
-      <span class="recommended">Recommended</span>
-    </button>
-    <button class="heart" :class="{ on: shortlist.includes(p.id) }" :aria-label="'Shortlist ' + p.name" @click="toggleShortlist(p.id)">♥</button>
-    <div class="body">
-      <h3>{{ p.name }}</h3>
-      <p class="subtitle">{{ p.profession }} · {{ p.city }}</p>
-      <div class="profile-price" :aria-label="`1 hour price ${oneHourPrice}`">
-        <span>1 hour</span>
-        <strong>{{ oneHourPrice }}</strong>
-      </div>
-      <div class="extra">
-        <p class="about">{{ p.about }}</p>
-        <div class="actions">
-          <button class="btn btn-gold view" @click="viewProfile">View profile <span>→</span></button>
-          <button type="button" class="btn pay" @click="paymentOpen = true"><span>💳</span> Pay</button>
-          <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp"><span>💬</span> WhatsApp</a>
+  <div>
+    <div class="card">
+      <button class="media" :aria-label="'View ' + p.name" @click="viewProfile">
+        <Avatar :p="p" />
+        <span v-if="p.verified" class="badge">✔ Verified</span>
+        <span class="recommended">Recommended</span>
+      </button>
+      <button class="heart" :class="{ on: shortlist.includes(p.id) }" :aria-label="'Shortlist ' + p.name" @click="toggleShortlist(p.id)">♥</button>
+      <div class="body">
+        <h3>{{ p.name }}</h3>
+        <p class="subtitle">
+          <span class="profession">{{ replaceEurope(p.profession, visitorLocation.continent) }}</span>
+          <span class="city-location">
+            ·
+            {{ displayCity }}
+            <img v-if="visitorLocation.flagUrl" class="city-flag" :src="visitorLocation.flagUrl" :alt="visitorLocation.country" />
+          </span>
+        </p>
+        <div class="profile-price" :aria-label="`1 hour price ${oneHourPrice}`">
+          <span>1 hour</span>
+          <strong>{{ oneHourPrice }}</strong>
+        </div>
+        <div class="extra">
+          <p class="about">{{ replaceEurope(p.about, visitorLocation.continent) }}</p>
+          <div class="actions">
+            <button class="btn btn-gold view" @click="viewProfile">View profile <span>→</span></button>
+            <button type="button" class="btn pay" @click="paymentOpen = true"><span>💳</span> Pay</button>
+            <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp"><span>💬</span> WhatsApp</a>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <Teleport to="body">
-    <Transition name="payment">
-      <div v-if="paymentOpen" class="payment-overlay" @click.self="paymentOpen = false">
-        <div class="payment-dialog" role="dialog" aria-modal="true" aria-label="Payment">
-          <button type="button" class="payment-close" aria-label="Close payment" @click="paymentOpen = false">✕</button>
-          <p class="payment-label">Secure payment</p>
-          <h2>Pay for {{ p.name }}</h2>
-          <p class="payment-amount">₹999 <span>one-time payment</span></p>
-          <div class="payment-options">
-            <button v-for="method in ['UPI', 'Card', 'Net banking']" :key="method" type="button" :class="{ active: paymentMethod === method }" @click="paymentMethod = method">
-              {{ method }}
-            </button>
+    <Teleport to="body">
+      <Transition name="payment">
+        <div v-if="paymentOpen" class="payment-overlay" @click.self="paymentOpen = false">
+          <div class="payment-dialog" role="dialog" aria-modal="true" aria-label="Payment">
+            <button type="button" class="payment-close" aria-label="Close payment" @click="paymentOpen = false">✕</button>
+            <p class="payment-label">Secure payment</p>
+            <h2>Pay for {{ p.name }}</h2>
+            <p class="payment-amount">₹999 <span>one-time payment</span></p>
+            <div class="payment-options">
+              <button v-for="method in ['UPI', 'Card', 'Net banking']" :key="method" type="button" :class="{ active: paymentMethod === method }" @click="paymentMethod = method">
+                {{ method }}
+              </button>
+            </div>
+            <button type="button" class="btn btn-gold payment-continue" @click="continuePayment">Continue payment →</button>
+            <p class="payment-note">You will be connected to WhatsApp to complete the payment.</p>
           </div>
-          <button type="button" class="btn btn-gold payment-continue" @click="continuePayment">Continue payment →</button>
-          <p class="payment-note">You will be connected to WhatsApp to complete the payment.</p>
         </div>
-      </div>
-    </Transition>
-  </Teleport>
+      </Transition>
+    </Teleport>
+  </div>
 </template>
 <style scoped>
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.35s;
@@ -88,7 +103,10 @@ onUnmounted(() => {
 .heart.on{background:var(--rose);border-color:var(--rose);transform:scale(1.1)}
 .body{padding:26px 28px;font-size:.9rem;display:flex;flex-direction:column;gap:3px;min-width:0}
 h3{font-size:2.5rem}
-.subtitle{color:var(--gold2);font-size:1.25rem;margin-top:6px}
+.subtitle{display:flex;align-items:center;min-width:0;color:var(--gold2);font-size:1.25rem;margin-top:6px}
+.profession{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city-location{display:inline-flex;align-items:center;flex-shrink:0;white-space:nowrap;margin-left:.25em}
+.city-flag{width:22px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-2px;margin-left:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .profile-price{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:max-content;margin-top:10px;padding:.55rem 1rem;border:1px solid rgba(224,180,92,.55);border-radius:999px;background:linear-gradient(135deg,rgba(224,180,92,.22),rgba(224,180,92,.08));box-shadow:0 8px 24px -14px rgba(224,180,92,.7)}
 .profile-price span{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}
 .profile-price strong{color:var(--gold2);font-size:1.15rem;letter-spacing:.02em}

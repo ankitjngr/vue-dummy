@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { scenic } from '~/data/site'
+import { scenic } from '../../data/site'
+import { replaceEurope, useVisitorLocation } from '../../composables/useVisitorLocation'
+const visitorLocation = useVisitorLocation()
 const values = [
   { icon: '🛡️', t: 'Verified & safe', d: 'Every profile is screened, and verified members show a government-ID badge.' },
   { icon: '🔒', t: 'Privacy first', d: 'Photos and phone numbers are shared only after mutual interest.' },
@@ -21,8 +23,8 @@ const timeline = [
         <p class="eyebrow">Our story</p>
         <h2 class="title">From a local bureau to a trusted platform</h2>
         <p class="muted">ShubhBandhan began as a small family matchmaking bureau. Today we help thousands of families across
-          Europe find compatible partners — while keeping the same personal care and the same strict checks.</p>
-        <ul class="tl"><li v-for="s in timeline" :key="s.y"><b class="gold">{{ s.y }}</b><span>{{ s.t }}</span></li></ul>
+          {{ replaceEurope('Europe find compatible partners — while keeping the same personal care and the same strict checks.', visitorLocation.continent) }}</p>
+        <ul class="tl"><li v-for="s in timeline" :key="s.y"><b class="gold">{{ s.y }}</b><span>{{ replaceEurope(s.t, visitorLocation.continent) }}</span></li></ul>
       </div>
       <img v-reveal :src="scenic('about-story', 800, 900)" alt="" class="pic" loading="lazy" />
     </div>

@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import type { Profile } from '~/data/site'
+import { computed } from 'vue'
+import type { Profile } from '../data/site'
+import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
 const props = defineProps<{ p: Profile; compact?: boolean }>()
+const visitorLocation = useVisitorLocation()
 const details = computed(() => [
-  { label: 'Location', value: props.p.location || props.p.city },
+  { label: 'Location', value: replaceEurope(props.p.location || props.p.city, visitorLocation.value.continent) },
   { label: 'Country', value: props.p.country || 'United Kingdom' },
   { label: 'Type of ad', value: props.p.adType || 'Agency' },
   { label: 'Gender', value: props.p.gender === 'Bride' ? 'Female' : 'Male' },

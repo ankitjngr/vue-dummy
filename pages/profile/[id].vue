@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { profileCatalog } from '~/data/profileCatalog'
+import { replaceEurope, useVisitorLocation } from '../../composables/useVisitorLocation'
 
 const route = useRoute()
+const visitorLocation = useVisitorLocation()
 const profile = computed(() => profileCatalog.find(p => p.id === String(route.params.id)))
 const similarProfiles = computed(() => {
   if (!profile.value) return []
@@ -82,7 +84,7 @@ useSeoMeta({
       <article class="profile-detail">
         <div class="photo-column">
           <div class="photo"><Avatar :p="profile" size="lg" /></div>
-          <p class="about">{{ profile.about }}</p>
+          <p class="about">{{ replaceEurope(profile.about, visitorLocation.continent) }}</p>
           <div class="profile-actions">
             <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp">💬 WhatsApp</a>
             <button type="button" class="btn pay" @click="paymentOpen = true">💳 Pay {{ selectedPrice }} · {{ selectedService }}</button>
@@ -91,7 +93,7 @@ useSeoMeta({
         <div class="details">
           <span v-if="profile.verified" class="badge">✔ Verified profile</span>
           <h1>{{ profile.name }}</h1>
-          <p class="subtitle">{{ profile.profession }} · {{ profile.city }}</p>
+          <p class="subtitle">{{ replaceEurope(profile.profession, visitorLocation.continent) }} · {{ profile.city }}</p>
           <ProfileDetails :p="profile" />
           <div class="rates">
             <h2>Rates</h2>

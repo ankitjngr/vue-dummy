@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
+import { scrollToId } from '../composables/useMatch'
+
+const visitorLocation = useVisitorLocation()
 const links = [
   { id: 'home', label: 'Home' },
   { id: 'profiles', label: 'Our Girls' },
@@ -14,7 +18,7 @@ const go = (id: string) => scrollToId(id)
     <div class="container cols">
       <div>
         <div class="logo">Coco<span class="gold"> Girls</span></div>
-        <p class="muted">Premium call girls in Europe with discreet 24×7 support.</p>
+        <p class="muted">{{ replaceEurope('Premium call girls in Europe with discreet 24×7 support.', visitorLocation.continent) }}</p>
       </div>
       <div><h4>Explore</h4>
         <a v-for="link in links.slice(0, 3)" :key="link.id" :href="`#${link.id}`" @click.prevent="go(link.id)">{{ link.label }}</a>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
+
 const open = useOpenProfile()
+const visitorLocation = useVisitorLocation()
 const panel = ref<HTMLElement>()
 const paymentOpen = ref(false)
 const paymentMethod = ref('UPI')
@@ -45,8 +48,8 @@ onUnmounted(() => {
             <div class="photo"><Avatar :p="open" size="lg" /></div>
             <div class="details">
               <h2>{{ open.name }}</h2>
-              <p class="sub">{{ open.profession }} · {{ open.city }}</p>
-              <p class="about">{{ open.about }}</p>
+              <p class="sub">{{ replaceEurope(open.profession, visitorLocation.continent) }} · {{ open.city }}</p>
+              <p class="about">{{ replaceEurope(open.about, visitorLocation.continent) }}</p>
               <div class="actions">
                 <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp"><span>💬</span> WhatsApp</a>
                 <button type="button" class="btn pay" @click="paymentOpen = true"><span>💳</span> Pay</button>

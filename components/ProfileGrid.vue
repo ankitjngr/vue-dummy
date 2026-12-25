@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Profile } from '~/data/site'
-defineProps<{ items: Profile[] }>()
+defineProps<{ items: Profile[], visitorCity: string }>()
 </script>
 <template>
   <div>
-    <TransitionGroup name="fade" tag="div" class="grid pgrid"><ProfileCard v-for="p in items" :key="p.id" :p="p" /></TransitionGroup>
+    <TransitionGroup name="fade" tag="div" class="grid pgrid"><ProfileCard v-for="p in items" :key="p.id" :p="p" :visitor-city="visitorCity" /></TransitionGroup>
     <p v-if="!items.length" class="muted empty">No profiles match — try widening your search.</p>
   </div>
 </template>

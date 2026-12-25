@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useRuntimeConfig, useSeoMeta } from 'nuxt/app'
+import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
+
 const baseURL = useRuntimeConfig().app.baseURL
 const heroImage = `${baseURL}images/heroImage.jpg`
+const visitorLocation = useVisitorLocation()
 
 const values = [
   { icon: '🛡️', title: 'Safety', text: 'We put wellbeing first with clear standards, discreet support and responsible advertising.' },
@@ -92,7 +96,7 @@ useSeoMeta({
         <ol v-reveal>
           <li v-for="item in history" :key="item.year">
             <strong>{{ item.year }}</strong>
-            <span>{{ item.text }}</span>
+            <span>{{ replaceEurope(item.text, visitorLocation.continent) }}</span>
           </li>
         </ol>
       </div>
