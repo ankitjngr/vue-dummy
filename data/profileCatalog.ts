@@ -2203,29 +2203,67 @@ const rateDurations = [
   { duration: 'Overnight', minutes: 480 }
 ]
 
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+const pairedRateRatios = rawProfileCatalog.flatMap(profile =>
+  (profile.rates || [])
+    .filter(rate => rate.incall && rate.outcall)
+    .map(rate => rate.outcall! / rate.incall!)
+)
+const defaultOutcallRatio = median(pairedRateRatios)
+
 const fillMissingRates = (profile: Profile) => {
   const rates = profile.rates || []
-  return rateDurations.map(({ duration, minutes }) => {
-    const existing = rates.find(rate => rate.duration === duration)
-    const estimate = (service: 'incall' | 'outcall') => {
-      const currentRates = rates.flatMap(rate => {
-        const knownDuration = rateDurations.find(item => item.duration === rate.duration)
-        const amount = rate[service]
-        return knownDuration && amount ? [{ minutes: knownDuration.minutes, amount }] : []
-      })
-      if (!currentRates.length) return undefined
-      const closest = currentRates.reduce((best, rate) =>
-        Math.abs(rate.minutes - minutes) < Math.abs(best.minutes - minutes) ? rate : best
-      )
-      return Math.round(closest.amount * minutes / closest.minutes)
-    }
+  const pairedRatios = rates
+    .filter(rate => rate.incall && rate.outcall)
+    .map(rate => rate.outcall! / rate.incall!)
+  const outcallRatio = pairedRatios.length ? median(pairedRatios) : defaultOutcallRatio
+  const oneHour = rates.find(rate => rate.duration === '1 hour')
+  const fallbackIncall = Number(profile.price?.replace(/\D/g, '')) || undefined
+  const fallbackOutcall = Number(profile.outcallPrice?.replace(/\D/g, '')) || undefined
+  const rateSeeds = {
+    incall: rates.flatMap(rate => {
+      const duration = rateDurations.find(item => item.duration === rate.duration)
+      const amount = rate.incall ?? (rate.duration === '1 hour' && !oneHour?.outcall ? fallbackIncall : undefined)
+      return duration && amount ? [{ minutes: duration.minutes, amount }] : []
+    }),
+    outcall: rates.flatMap(rate => {
+      const duration = rateDurations.find(item => item.duration === rate.duration)
+      const amount = rate.outcall ?? (rate.duration === '1 hour' ? fallbackOutcall : undefined)
+      return duration && amount ? [{ minutes: duration.minutes, amount }] : []
+    })
+  }
+  const fallbackRate = fallbackIncall ?? fallbackOutcall ?? 100
 
-    return {
-      duration,
-      incall: existing?.incall ?? estimate('incall'),
-      outcall: existing?.outcall ?? estimate('outcall')
-    }
-  })
+  const estimate = (service: 'incall' | 'outcall', minutes: number) => {
+    const ownRates = rateSeeds[service]
+    const otherRates = rateSeeds[service === 'incall' ? 'outcall' : 'incall']
+    const sourceRates = ownRates.length
+      ? ownRates
+      : otherRates.length
+        ? otherRates
+        : [{ minutes: 60, amount: fallbackRate }]
+    const closest = sourceRates.reduce((best, rate) =>
+      Math.abs(rate.minutes - minutes) < Math.abs(best.minutes - minutes) ? rate : best
+    )
+    const durationAmount = closest.amount * minutes / closest.minutes
+    const adjustedAmount = ownRates.length
+      ? durationAmount
+      : service === 'outcall'
+        ? durationAmount * outcallRatio
+        : durationAmount / outcallRatio
+    return Math.max(1, Math.round(adjustedAmount))
+  }
+
+  return rateDurations.map(({ duration, minutes }) => ({
+    duration,
+    incall: estimate('incall', minutes),
+    outcall: estimate('outcall', minutes)
+  }))
 }
 
 export const profileCatalog: Profile[] = rawProfileCatalog.map(profile => ({
