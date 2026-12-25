@@ -2194,7 +2194,42 @@ const removePhoneNumberLines = (description: string) => description
   .replace(/\n{3,}/g, '\n\n')
   .trim()
 
+const rateDurations = [
+  { duration: '15 minutes', minutes: 15 },
+  { duration: '30 minutes', minutes: 30 },
+  { duration: '1 hour', minutes: 60 },
+  { duration: '2 hours', minutes: 120 },
+  { duration: '4 hours', minutes: 240 },
+  { duration: 'Overnight', minutes: 480 }
+]
+
+const fillMissingRates = (profile: Profile) => {
+  const rates = profile.rates || []
+  return rateDurations.map(({ duration, minutes }) => {
+    const existing = rates.find(rate => rate.duration === duration)
+    const estimate = (service: 'incall' | 'outcall') => {
+      const currentRates = rates.flatMap(rate => {
+        const knownDuration = rateDurations.find(item => item.duration === rate.duration)
+        const amount = rate[service]
+        return knownDuration && amount ? [{ minutes: knownDuration.minutes, amount }] : []
+      })
+      if (!currentRates.length) return undefined
+      const closest = currentRates.reduce((best, rate) =>
+        Math.abs(rate.minutes - minutes) < Math.abs(best.minutes - minutes) ? rate : best
+      )
+      return Math.round(closest.amount * minutes / closest.minutes)
+    }
+
+    return {
+      duration,
+      incall: existing?.incall ?? estimate('incall'),
+      outcall: existing?.outcall ?? estimate('outcall')
+    }
+  })
+}
+
 export const profileCatalog: Profile[] = rawProfileCatalog.map(profile => ({
   ...profile,
-  about: removePhoneNumberLines(profile.about)
+  about: removePhoneNumberLines(profile.about),
+  rates: fillMissingRates(profile)
 }))

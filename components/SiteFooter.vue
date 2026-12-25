@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
 import { scrollToId } from '../composables/useMatch'
+import { navigateTo } from 'nuxt/app'
 
 const visitorLocation = useVisitorLocation()
 const links = [
@@ -8,10 +9,15 @@ const links = [
   { id: 'profiles', label: 'Our Girls' },
   { id: 'how', label: 'Services' },
   { id: 'stories', label: 'Gallery' },
-  { id: 'membership', label: 'Rates' },
   { id: 'contact', label: 'Contact Us' }
 ]
-const go = (id: string) => scrollToId(id)
+const go = async (id: string) => {
+  if (document.getElementById(id)) {
+    scrollToId(id)
+    return
+  }
+  await navigateTo({ path: '/', hash: `#${id}` })
+}
 </script>
 <template>
   <footer>

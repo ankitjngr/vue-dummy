@@ -16,7 +16,7 @@ export default defineNuxtConfig({
       ]
     }
   },
-  runtimeConfig: { public: { phone: '+910000000000' } },
+  runtimeConfig: { public: { phone: '+441632960000' } },
   vite: {
     server: {
       allowedHosts: [

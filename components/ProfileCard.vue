@@ -13,8 +13,12 @@ const phone = String(useRuntimeConfig().public.phone || '')
 const viewProfile = () => navigateTo(`/profile/${props.p.id}`)
 const oneHourPrice = computed(() => {
   const oneHour = props.p.rates?.find(rate => rate.duration === '1 hour')
-  const amount = oneHour?.incall || Number(props.p.price?.replace(/\D/g, '')) || 100
-  return format(amount)
+  const incall = oneHour?.incall ??
+    (!oneHour?.outcall ? Number(props.p.price?.replace(/\D/g, '')) || undefined : undefined)
+  const outcall = oneHour?.outcall ?? (Number(props.p.outcallPrice?.replace(/\D/g, '')) || undefined)
+  if (incall) return { type: 'Incall', amount: format(incall) }
+  if (outcall) return { type: 'Outcall', amount: format(outcall) }
+  return { type: 'Incall', amount: format(100) }
 })
 const displayCity = computed(() => props.visitorCity || props.p.city)
 const displayCountry = computed(() => visitorLocation.value.country || props.p.country || 'United Kingdom')
@@ -59,9 +63,9 @@ onUnmounted(() => {
             <img v-if="visitorLocation.flagUrl" class="city-flag" :src="visitorLocation.flagUrl" :alt="visitorLocation.country" />
           </span>
         </p>
-        <div class="profile-price" :aria-label="`1 hour price ${oneHourPrice}`">
-          <span>1 hour</span>
-          <strong>{{ oneHourPrice }}</strong>
+        <div class="profile-price" :aria-label="`1 hour ${oneHourPrice.type} price ${oneHourPrice.amount}`">
+          <span>1 hour · {{ oneHourPrice.type }}</span>
+          <strong>{{ oneHourPrice.amount }}</strong>
         </div>
         <div class="extra">
           <p class="about">{{ replaceEurope(p.about, visitorLocation.continent) }}</p>
