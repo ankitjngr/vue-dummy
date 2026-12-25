@@ -94,8 +94,8 @@ onUnmounted(stop)
 </template>
 
 <style scoped>
-.profile-carousel{position:relative;width:100%;overflow:hidden;border-radius:18px;background:#140a0e}
-.profile-carousel img{display:block;width:100%;height:auto;object-fit:contain}
+.profile-carousel{position:relative;width:100%;aspect-ratio:21/18;overflow:hidden;border-radius:18px;background:#140a0e}
+.profile-carousel img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .profile-image-fallback{display:grid;place-items:center;min-height:320px;background:radial-gradient(circle at 30% 20%,#65394d,#140a0e);color:#fff;font-size:6rem;font-weight:700}
 .carousel-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(20,10,14,.72);color:#fff;font-size:2rem;line-height:1;cursor:pointer}
 .previous{left:12px}.next{right:12px}
