@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { profileCatalog } from '~/data/profileCatalog'
 import { replaceEurope, useVisitorLocation } from '../../composables/useVisitorLocation'
+import { useCurrency } from '../../composables/useCurrency'
 
 const route = useRoute()
 const visitorLocation = useVisitorLocation()
+const { format } = useCurrency()
 const profile = computed(() => profileCatalog.find(p => p.id === String(route.params.id)))
+const locationLabel = computed(() => {
+  if (!profile.value) return ''
+  const city = visitorLocation.value.city?.trim() || profile.value.city
+  const country = visitorLocation.value.country?.trim() || profile.value.country || 'United Kingdom'
+  return [city, country].filter(Boolean).join(', ')
+})
 const similarProfiles = computed(() => {
   if (!profile.value) return []
   return profileCatalog
@@ -22,23 +30,27 @@ const selectedService = ref<'Incall' | 'Outcall'>('Incall')
 const paymentOpen = ref(false)
 const paymentMethod = ref('UPI')
 const rates = computed(() => {
-  const incallOvernight = Number(profile.value?.price?.replace(/\D/g, '')) || 510
-  const outcallOvernight = Number(profile.value?.outcallPrice?.replace(/\D/g, '')) || 750
-  const euro = (price: number, factor: number) => `€${Math.round(price * factor)}`
+  const sourceRates = profile.value?.rates
+  if (sourceRates?.length) {
+    return sourceRates.map(rate => ({
+      duration: rate.duration,
+      incall: rate.incall === undefined ? '-' : format(rate.incall),
+      outcall: rate.outcall === undefined ? '-' : format(rate.outcall)
+    }))
+  }
+  const incallOvernight = Number(profile.value?.price?.replace(/\D/g, '')) || 100
+  const outcallOvernight = Number(profile.value?.outcallPrice?.replace(/\D/g, '')) || 150
   return [
-    { duration: '5 minutes', incall: euro(incallOvernight, .25), outcall: euro(outcallOvernight, .25) },
-    { duration: '30 minutes', incall: euro(incallOvernight, .5), outcall: euro(outcallOvernight, .5) },
-    { duration: '1 hour', incall: euro(incallOvernight, .75), outcall: euro(outcallOvernight, .75) },
-    { duration: '2 hours', incall: euro(incallOvernight, .85), outcall: euro(outcallOvernight, .85) },
-    { duration: '4 hours', incall: euro(incallOvernight, .95), outcall: euro(outcallOvernight, .95) },
-    { duration: 'Overnight', incall: euro(incallOvernight, 1), outcall: euro(outcallOvernight, 1) }
+    { duration: '30 minutes', incall: format(incallOvernight * .6), outcall: format(outcallOvernight * .6) },
+    { duration: '1 hour', incall: format(incallOvernight), outcall: format(outcallOvernight) },
+    { duration: '2 hours', incall: format(incallOvernight * 1.8), outcall: format(outcallOvernight * 1.8) }
   ]
 })
 const selectedPrice = computed(() => {
   const selected = rates.value.find(rate => rate.duration === selectedDuration.value)
   return selectedService.value === 'Outcall'
     ? selected?.outcall || '€750'
-    : selected?.incall || profile.value?.price || '€510'
+    : selected?.incall || profile.value?.price || format(100)
 })
 const basicServices = [
   'Dining', 'Escorting', 'Massage', 'Modelling', 'Phone',
@@ -53,10 +65,13 @@ const premiumServices = [
 const selectedServices = computed(() => {
   const duration = selectedDuration.value
   const service = selectedService.value
-  const amount = Number(selectedPrice.value.replace(/\D/g, ''))
+  const sourceRate = profile.value?.rates?.find(rate => rate.duration === duration)
+  const amount = selectedService.value === 'Outcall'
+    ? sourceRate?.outcall || 0
+    : sourceRate?.incall || 0
   return {
     title: `${duration} · ${service}`,
-    items: amount >= 500 ? premiumServices : basicServices
+    items: profile.value?.services || (amount >= 500 ? premiumServices : basicServices)
   }
 })
 const paymentLink = computed(() => {
@@ -83,7 +98,10 @@ useSeoMeta({
 
       <article class="profile-detail">
         <div class="photo-column">
-          <div class="photo"><Avatar :p="profile" size="lg" /></div>
+          <ProfileCarousel
+            :photos="profile.photos?.length ? profile.photos : profile.photo ? [profile.photo] : []"
+            :name="profile.name"
+          />
           <p class="about">{{ replaceEurope(profile.about, visitorLocation.continent) }}</p>
           <div class="profile-actions">
             <a :href="whatsappLink" target="_blank" rel="noopener" class="btn whatsapp">💬 WhatsApp</a>
@@ -93,7 +111,11 @@ useSeoMeta({
         <div class="details">
           <span v-if="profile.verified" class="badge">✔ Verified profile</span>
           <h1>{{ profile.name }}</h1>
-          <p class="subtitle">{{ replaceEurope(profile.profession, visitorLocation.continent) }} · {{ profile.city }}</p>
+          <p class="subtitle">
+            {{ replaceEurope(profile.profession, visitorLocation.continent) }} ·
+            {{ locationLabel }}
+            <img v-if="visitorLocation.flagUrl" class="location-flag" :src="visitorLocation.flagUrl" :alt="visitorLocation.country" />
+          </p>
           <ProfileDetails :p="profile" />
           <div class="rates">
             <h2>Rates</h2>
@@ -161,9 +183,7 @@ useSeoMeta({
 .back{display:inline-flex;align-items:center;margin-bottom:16px;padding:.45rem .85rem;border:1px solid var(--line);border-radius:999px;color:var(--gold2);background:var(--card)}
 .profile-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:20px}
 .photo-column{min-width:0}
-.photo{overflow:hidden;border-radius:18px;border:1px solid var(--line)}
-.photo :deep(.av){width:100%;height:auto;aspect-ratio:auto}
-.photo :deep(.av img){position:static;width:100%;height:auto;object-fit:contain}
+.location-flag{width:22px;height:15px;object-fit:cover;border-radius:2px;margin-left:6px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .details{min-width:0}
 .badge{display:inline-block;padding:.35rem .7rem;border-radius:999px;background:#1f8f4e;color:#fff;font-size:.78rem}
 h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;margin:.35rem 0}

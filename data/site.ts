@@ -25,6 +25,7 @@ export interface Profile {
   family: string
   partner: string
   photo?: string // path in /public/uploads/... — only photos the member uploaded themselves
+  photos?: string[]
   country?: string
   price?: string
   outcallPrice?: string
@@ -33,6 +34,8 @@ export interface Profile {
   ethnicity?: string
   language?: string
   serviceFor?: string
+  rates?: Array<{ duration: string; incall?: number; outcall?: number }>
+  services?: string[]
 }
 
 // Sample data — fictional people. Replace with real member sign-ups.

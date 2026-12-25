@@ -1,10 +1,12 @@
 import { isIP } from 'node:net'
 import { defineEventHandler, getHeader } from 'h3'
+import { currencyCodeForCountry } from '../../utils/currency'
 
 type IpLocation = {
   city?: string
   country?: string
   continent?: string
+  country_code?: string
   success?: boolean
   message?: string
   flag?: {
@@ -42,7 +44,14 @@ export default defineEventHandler(async event => {
   const ip = normalizeIp(requestIp)
 
   if (!ip || isIP(ip) === 0 || isPrivateIp(ip)) {
-    return { city: '', country: 'Europe', continent: 'Europe', flagUrl: '' }
+    return {
+      city: '',
+      country: 'Europe',
+      continent: 'Europe',
+      flagUrl: '',
+      countryCode: '',
+      currencyCode: 'GBP'
+    }
   }
 
   let location: IpLocation | undefined
@@ -56,11 +65,14 @@ export default defineEventHandler(async event => {
   }
 
   if (location?.success && location.city?.trim()) {
+    const countryCode = location.country_code?.trim().toUpperCase() || ''
     return {
       city: location.city.trim(),
       country: location.country?.trim() || 'Europe',
       continent: location.continent?.trim() || location.country?.trim() || 'Europe',
-      flagUrl: location.flag?.img?.trim() || ''
+      flagUrl: location.flag?.img?.trim() || '',
+      countryCode,
+      currencyCode: currencyCodeForCountry(countryCode)
     }
   }
 
@@ -81,7 +93,9 @@ export default defineEventHandler(async event => {
       city: fallback.city?.trim() || '',
       country,
       continent: location?.continent?.trim() || country,
-      flagUrl: countryCode ? `https://flagcdn.com/w40/${countryCode.toLowerCase()}.png` : ''
+      flagUrl: countryCode ? `https://flagcdn.com/w40/${countryCode.toLowerCase()}.png` : '',
+      countryCode: countryCode?.toUpperCase() || '',
+      currencyCode: currencyCodeForCountry(countryCode || '')
     }
   } catch (error) {
     console.error(`IP geolocation fallback failed for ${ip}`, error)
@@ -89,7 +103,9 @@ export default defineEventHandler(async event => {
       city: '',
       country: location?.country?.trim() || 'Europe',
       continent: location?.continent?.trim() || location?.country?.trim() || 'Europe',
-      flagUrl: location?.flag?.img?.trim() || ''
+      flagUrl: location?.flag?.img?.trim() || '',
+      countryCode: location?.country_code?.trim().toUpperCase() || '',
+      currencyCode: currencyCodeForCountry(location?.country_code || '')
     }
   }
 })

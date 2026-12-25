@@ -4,16 +4,21 @@ import { navigateTo, useRuntimeConfig } from 'nuxt/app'
 import type { Profile } from '../data/site'
 import { replaceEurope, useVisitorLocation } from '../composables/useVisitorLocation'
 import { useInterests } from '../composables/useInterests'
+import { useCurrency } from '../composables/useCurrency'
 const props = defineProps<{ p: Profile, visitorCity: string }>()
 const visitorLocation = useVisitorLocation()
+const { format } = useCurrency()
 const { shortlist, toggleShortlist } = useInterests()
 const phone = String(useRuntimeConfig().public.phone || '')
 const viewProfile = () => navigateTo(`/profile/${props.p.id}`)
 const oneHourPrice = computed(() => {
-  const overnight = Number(props.p.price?.replace(/\D/g, '')) || 510
-  return `€${Math.round(overnight * .75)}`
+  const oneHour = props.p.rates?.find(rate => rate.duration === '1 hour')
+  const amount = oneHour?.incall || Number(props.p.price?.replace(/\D/g, '')) || 100
+  return format(amount)
 })
 const displayCity = computed(() => props.visitorCity || props.p.city)
+const displayCountry = computed(() => visitorLocation.value.country || props.p.country || 'United Kingdom')
+const displayLocation = computed(() => [displayCity.value, displayCountry.value].filter(Boolean).join(', '))
 const paymentOpen = ref(false)
 const paymentMethod = ref('UPI')
 const whatsappLink = computed(() => {
@@ -50,7 +55,7 @@ onUnmounted(() => {
           <span class="profession">{{ replaceEurope(p.profession, visitorLocation.continent) }}</span>
           <span class="city-location">
             ·
-            {{ displayCity }}
+            {{ displayLocation }}
             <img v-if="visitorLocation.flagUrl" class="city-flag" :src="visitorLocation.flagUrl" :alt="visitorLocation.country" />
           </span>
         </p>
@@ -91,11 +96,11 @@ onUnmounted(() => {
 </template>
 <style scoped>
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.35s;
-  display:grid;grid-template-columns:300px minmax(0,1fr)}
+  display:grid;grid-template-columns:380px minmax(0,1fr)}
 .card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 20px 40px -20px rgba(224,180,92,.35)}
 .media{position:relative;display:block;width:100%;background:none;border:0;padding:0;cursor:pointer}
-.media :deep(.av){width:300px;height:400px;min-height:0;aspect-ratio:3/4}
-.media :deep(.av img){object-fit:contain;object-position:center}
+.media :deep(.av){width:380px;height:500px;min-height:0;aspect-ratio:19/25}
+.media :deep(.av img){object-fit:cover;object-position:center}
 .media :deep(.ini){font-size:6rem}
 .badge{position:absolute;top:12px;left:12px;background:#1f8f4e;color:#fff;font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:999px}
 .recommended{position:absolute;right:12px;bottom:12px;padding:.32rem .65rem;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1408;font-size:.72rem;font-weight:700;box-shadow:0 8px 20px -10px rgba(224,180,92,.8)}
@@ -135,7 +140,7 @@ h3{font-size:2.5rem}
 .payment-enter-from .payment-dialog,.payment-leave-to .payment-dialog{transform:translateY(18px) scale(.98)}
 
 /* tablet */
-@media(max-width:860px){.media :deep(.av){width:300px;height:400px;min-height:0;aspect-ratio:3/4}.media :deep(.ini){font-size:5rem}}
+@media(max-width:860px){.media :deep(.av){width:340px;height:450px;min-height:0;aspect-ratio:34/45}.media :deep(.ini){font-size:5rem}}
 /* phone: vertical card, full-width photo */
 @media(max-width:640px){
   .card{display:flex;flex-direction:column}
